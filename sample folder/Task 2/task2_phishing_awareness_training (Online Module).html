@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task 2 — Phishing Awareness Training | CodeAlpha Internship</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f5f4; color: #1a1a18; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  .wrapper { max-width: 720px; width: 100%; }
+  header { margin-bottom: 2rem; }
+  header h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  header p { font-size: 14px; color: #888780; }
+  .card-wrap { background: #fff; border-radius: 16px; border: 1px solid #e8e7e1; padding: 2rem; }
+  .progress-bar-wrap { background: #f1efe8; border-radius: 99px; height: 6px; margin-bottom: 2rem; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: #1D9E75; border-radius: 99px; transition: width 0.4s ease; }
+  .slide { display: none; animation: fadeIn 0.3s ease; }
+  .slide.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .slide-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #888780; margin-bottom: 6px; }
+  .slide-title { font-size: 22px; font-weight: 600; color: #1a1a18; margin-bottom: 1.5rem; line-height: 1.3; }
+  .info-card { background: #fff; border: 1px solid #e8e7e1; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 12px; }
+  .info-card.danger { border-left: 3px solid #E24B4A; border-radius: 0 12px 12px 0; }
+  .info-card.success { border-left: 3px solid #1D9E75; border-radius: 0 12px 12px 0; }
+  .info-card.warning { border-left: 3px solid #EF9F27; border-radius: 0 12px 12px 0; }
+  .info-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .info-card p, .info-card li { font-size: 14px; color: #5f5e5a; line-height: 1.6; }
+  .info-card ul { padding-left: 1.2rem; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 6px; margin: 2px; }
+  .tag-red { background: #FCEBEB; color: #A32D2D; }
+  .tag-amber { background: #FAEEDA; color: #854F0B; }
+  .tag-green { background: #EAF3DE; color: #3B6D11; }
+  .email-mock { background: #f1efe8; border-radius: 12px; border: 1px solid #d3d1c7; padding: 1rem; margin-bottom: 1rem; font-size: 13px; }
+  .email-header { border-bottom: 1px solid #d3d1c7; padding-bottom: 10px; margin-bottom: 10px; }
+  .email-field { display: flex; gap: 8px; margin-bottom: 4px; }
+  .email-fl { color: #888780; width: 50px; flex-shrink: 0; }
+  .email-fv { color: #1a1a18; }
+  .email-body { color: #5f5e5a; line-height: 1.7; }
+  .red-flag { background: #FCEBEB; border: 1px solid #F7C1C1; border-radius: 6px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #A32D2D; margin: 2px; }
+  .quiz-opt { background: #fff; border: 1px solid #d3d1c7; border-radius: 12px; padding: 12px 1rem; margin-bottom: 10px; cursor: pointer; font-size: 14px; color: #1a1a18; transition: border-color 0.2s, background 0.2s; text-align: left; width: 100%; font-family: inherit; }
+  .quiz-opt:hover { border-color: #1D9E75; background: #f1efe8; }
+  .quiz-opt.correct { border-color: #1D9E75; background: #EAF3DE; color: #3B6D11; }
+  .quiz-opt.wrong { border-color: #E24B4A; background: #FCEBEB; color: #A32D2D; }
+  .quiz-feedback { font-size: 13px; padding: 10px 1rem; border-radius: 8px; margin-top: 8px; display: none; line-height: 1.6; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.good { background: #EAF3DE; color: #27500A; }
+  .quiz-feedback.bad { background: #FCEBEB; color: #791F1F; }
+  .nav-row { display: flex; gap: 10px; margin-top: 2rem; align-items: center; }
+  .nav-btn { border: 1px solid #d3d1c7; border-radius: 8px; background: transparent; padding: 8px 20px; font-size: 14px; color: #1a1a18; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+  .nav-btn:hover:not(:disabled) { background: #f1efe8; }
+  .nav-btn.primary { background: #1D9E75; border-color: #1D9E75; color: #fff; }
+  .nav-btn.primary:hover:not(:disabled) { background: #0F6E56; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .score-circle { width: 80px; height: 80px; border-radius: 50%; background: #EAF3DE; display: flex; align-items: center; justify-content: center; margin: 1.5rem auto; }
+  .score-circle span { font-size: 26px; font-weight: 600; color: #3B6D11; }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { display: flex; gap: 10px; font-size: 14px; color: #5f5e5a; margin-bottom: 10px; align-items: flex-start; line-height: 1.6; }
+  .check-icon { color: #1D9E75; flex-shrink: 0; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <h1>Phishing Awareness Training</h1>
+    <p>CodeAlpha Cybersecurity Internship — Task 2</p>
+  </header>
+  <div class="card-wrap">
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="prog" style="width:20%"></div></div>
+
+    <!-- Slide 1 -->
+    <div class="slide active" id="s1">
+      <p class="slide-label">Slide 1 of 5 — Introduction</p>
+      <h2 class="slide-title">What is phishing?</h2>
+      <div class="info-card danger">
+        <h3>Definition</h3>
+        <p>Phishing is a cyberattack where criminals disguise themselves as trusted entities — banks, companies, or colleagues — to trick you into revealing passwords, credit card numbers, or personal data.</p>
+      </div>
+      <div class="grid2">
+        <div class="info-card"><h3>Email phishing</h3><p>Fake emails mimicking real organisations. Most common type.</p></div>
+        <div class="info-card"><h3>Spear phishing</h3><p>Targeted attack using your personal details to seem legitimate.</p></div>
+        <div class="info-card"><h3>Smishing</h3><p>Phishing via SMS text messages with fake links or numbers.</p></div>
+        <div class="info-card"><h3>Vishing</h3><p>Voice phishing — fake calls pretending to be banks or IT support.</p></div>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="slide" id="s2">
+      <p class="slide-label">Slide 2 of 5 — Red flags</p>
+      <h2 class="slide-title">How to spot a phishing email</h2>
+      <div class="email-mock">
+        <div class="email-header">
+          <div class="email-field"><span class="email-fl">From:</span><span class="email-fv">security@paypa<b>1</b>-support.com</span></div>
+          <div class="email-field"><span class="email-fl">To:</span><span class="email-fv">you@gmail.com</span></div>
+          <div class="email-field"><span class="email-fl">Subject:</span><span class="email-fv">⚠️ URGENT: Your account has been suspended!</span></div>
+        </div>
+        <div class="email-body">
+          Dear Customer,<br><br>
+          We have detected <b>suspicious activity</b> on your account. Your access will be permanently suspended in <b>24 hours</b> unless you verify immediately.<br><br>
+          Click here: <span style="color:#178ADE">http://paypal-secure-verify.xyz/login</span><br><br>
+          PayPal Security Team
+        </div>
+      </div>
+      <p style="font-size:13px;color:#888780;margin-bottom:10px">Red flags in this email:</p>
+      <div>
+        <span class="red-flag">⚠ Misspelled domain (paypa<b>1</b>)</span>
+        <span class="red-flag">⚠ Urgency + threat (24 hours)</span>
+        <span class="red-flag">⚠ Suspicious link (.xyz)</span>
+        <span class="red-flag">⚠ Generic "Dear Customer"</span>
+        <span class="red-flag">⚠ Unprompted security alert</span>
+      </div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="slide" id="s3">
+      <p class="slide-label">Slide 3 of 5 — Tactics</p>
+      <h2 class="slide-title">Social engineering tactics attackers use</h2>
+      <div class="info-card warning"><h3>⏱ Urgency &amp; fear</h3><p>"Your account will be deleted in 2 hours." — Panic stops you from thinking clearly.</p></div>
+      <div class="info-card warning"><h3>👑 Authority</h3><p>"This is IT support. We need your password to fix a critical issue." — People obey authority figures.</p></div>
+      <div class="info-card warning"><h3>🎁 Too-good-to-be-true offers</h3><p>"You've won a $500 gift card! Claim now." — Greed overrides caution.</p></div>
+      <div class="info-card warning"><h3>🎭 Pretexting</h3><p>Attacker invents a believable story — e.g. posing as a new colleague needing login help.</p></div>
+    </div>
+
+    <!-- Slide 4 -->
+    <div class="slide" id="s4">
+      <p class="slide-label">Slide 4 of 5 — Protection</p>
+      <h2 class="slide-title">Best practices to stay safe</h2>
+      <div class="info-card success">
+        <ul class="checklist">
+          <li><span class="check-icon">✓</span>Hover over links before clicking — check the real URL in the status bar.</li>
+          <li><span class="check-icon">✓</span>Verify unexpected requests via a separate channel (call the person directly).</li>
+          <li><span class="check-icon">✓</span>Enable two-factor authentication (2FA) on all accounts.</li>
+          <li><span class="check-icon">✓</span>Never enter credentials after clicking an email link — navigate manually instead.</li>
+          <li><span class="check-icon">✓</span>Report suspicious emails to your IT team — don't just delete them.</li>
+          <li><span class="check-icon">✓</span>Keep software and antivirus updated.</li>
+          <li><span class="check-icon">✓</span>When in doubt — don't click. It's always better to be safe.</li>
+        </ul>
+      </div>
+      <div style="margin-top:12px">
+        <span class="tag tag-green">Use a password manager</span>
+        <span class="tag tag-green">Check sender domain carefully</span>
+        <span class="tag tag-green">Enable 2FA everywhere</span>
+        <span class="tag tag-amber">Urgent requests = extra suspicion</span>
+      </div>
+    </div>
+
+    <!-- Slide 5: Quiz -->
+    <div class="slide" id="s5">
+      <p class="slide-label">Slide 5 of 5 — Quiz</p>
+      <h2 class="slide-title">Test your knowledge</h2>
+      <div id="quiz-container"></div>
+      <div id="quiz-score" style="display:none;text-align:center;padding:1rem 0">
+        <div class="score-circle"><span id="score-text">0/3</span></div>
+        <p style="font-size:18px;font-weight:600;margin-bottom:6px" id="score-msg"></p>
+        <p style="font-size:14px;color:#888780">You've completed the phishing awareness training!</p>
+        <button class="nav-btn primary" style="margin:1.5rem auto;display:block" onclick="restartQuiz()">Retake quiz</button>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn" id="prev-btn" onclick="changeSlide(-1)" disabled>← Prev</button>
+      <button class="nav-btn primary" id="next-btn" onclick="changeSlide(1)">Next →</button>
+      <span style="font-size:13px;color:#888780;margin-left:auto" id="slide-counter">1 / 5</span>
+    </div>
+  </div>
+</div>
+<script>
+const questions=[{q:"You receive an email saying 'Your PayPal account is locked. Verify now at paypa1-account.xyz'. What should you do?",opts:["Click the link and verify quickly","Delete the email and do nothing","Go to paypal.com directly in a new tab and check your account","Reply asking for more info"],correct:2,fb:{good:"Correct! Always navigate directly to the real website rather than clicking email links. The misspelled domain (paypa1) and suspicious URL (.xyz) are clear red flags.",bad:"Incorrect. You should never click links in suspicious emails. Instead, open your browser and go directly to paypal.com to check your account status."}},{q:"Someone calls claiming to be IT support and asks for your password to fix a 'critical server issue'. What is this attack called?",opts:["Email phishing","Vishing (voice phishing)","Smishing","SQL injection"],correct:1,fb:{good:"Correct! This is vishing — voice phishing. Legitimate IT staff will NEVER ask for your password.",bad:"Not quite. This is vishing — phishing done over a phone call. Remember: no legitimate IT person will ever ask for your password."}},{q:"Which of these is the STRONGEST sign that an email is phishing?",opts:["The email has a company logo","The sender asks you to act urgently or face consequences","The email was sent during business hours","The email has no spelling mistakes"],correct:1,fb:{good:"Correct! Urgency and threats are the #1 social engineering tactic. Attackers want you to panic and skip your critical thinking.",bad:"Incorrect. Urgency and threats ('act now or lose your account') are the biggest red flag. Logos and timing can be faked easily."}}];
+let current=0,score=0,answered=[];
+function renderQuestion(){const q=questions[current];let html=`<div class="info-card" style="margin-bottom:12px"><p style="font-size:15px;font-weight:500;line-height:1.5">${q.q}</p></div>`;q.opts.forEach((opt,i)=>{html+=`<button class="quiz-opt" id="opt-${i}" onclick="answer(${i})">${opt}</button>`;});html+=`<div class="quiz-feedback" id="feedback"></div>`;const label=current<questions.length-1?'Next question →':'See my score';html+=`<button class="nav-btn primary" id="qnext" style="margin-top:12px;display:none" onclick="${current<questions.length-1?'nextQ()':'showScore()'}">` +label+`</button>`;document.getElementById('quiz-container').innerHTML=html;}
+function answer(idx){if(answered[current])return;answered[current]=true;const q=questions[current];const ok=idx===q.correct;if(ok)score++;document.querySelectorAll('.quiz-opt').forEach((btn,i)=>{btn.disabled=true;if(i===q.correct)btn.classList.add('correct');else if(i===idx&&!ok)btn.classList.add('wrong');});const fb=document.getElementById('feedback');fb.textContent=ok?q.fb.good:q.fb.bad;fb.className='quiz-feedback show '+(ok?'good':'bad');document.getElementById('qnext').style.display='inline-block';}
+function nextQ(){current++;renderQuestion();}
+function showScore(){document.getElementById('quiz-container').style.display='none';document.getElementById('quiz-score').style.display='block';document.getElementById('score-text').textContent=score+'/3';document.getElementById('score-msg').textContent=score===3?'🎉 Perfect score!':score===2?'Well done — almost there!':'Keep practising!';}
+function restartQuiz(){current=0;score=0;answered=[];document.getElementById('quiz-container').style.display='block';document.getElementById('quiz-score').style.display='none';renderQuestion();}
+let slideNum=1;
+function changeSlide(dir){document.getElementById('s'+slideNum).classList.remove('active');slideNum=Math.max(1,Math.min(5,slideNum+dir));document.getElementById('s'+slideNum).classList.add('active');document.getElementById('prev-btn').disabled=slideNum===1;document.getElementById('next-btn').disabled=slideNum===5;document.getElementById('slide-counter').textContent=slideNum+' / 5';document.getElementById('prog').style.width=(slideNum/5*100)+'%';if(slideNum===5)renderQuestion();}
+renderQuestion();
+</script>
+</body>
+</html>
